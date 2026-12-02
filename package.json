@@ -1,7 +1,7 @@
 {
   "name": "cosmic-byte-blitz-pro",
-  "version": "1.1.0",
-  "description": "Enhanced open-source utility mod for Cosmic Byte BLITZ Controller featuring Driving Wheel gyro mode, 1-unit fractional gyro sensitivity, Hair Triggers, 1000Hz polling, Hardware Turbo, and JSON profile backup.",
+  "version": "1.2.0",
+  "description": "Focused enhancement for Cosmic Byte BLITZ Controller featuring 0-400% fractional gyro sensitivity, Driving Mode, and 900-degree Wheel Mode.",
   "author": "Nabil K Sabu",
   "license": "MIT",
   "scripts": {
