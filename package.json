@@ -1,7 +1,7 @@
 {
   "name": "cosmic-byte-blitz-pro",
-  "version": "1.2.0",
-  "description": "Focused enhancement for Cosmic Byte BLITZ Controller featuring 0-400% fractional gyro sensitivity, Driving Mode, and 900-degree Wheel Mode.",
+  "version": "1.2.1",
+  "description": "Focused UI patch for Cosmic Byte BLITZ Controller featuring 0-400% fractional gyro slider, fixed Horizontal Driving Mode, and firmware protocol notes.",
   "author": "Nabil K Sabu",
   "license": "MIT",
   "scripts": {

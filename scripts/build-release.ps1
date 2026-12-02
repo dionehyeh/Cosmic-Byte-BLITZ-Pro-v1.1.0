@@ -1,5 +1,5 @@
 param(
-    [string]$Version = "1.2.0",
+    [string]$Version = "1.2.1",
     [string]$StockInstallDir = "$env:LOCALAPPDATA\Programs\cosmic_byte_blitz_app"
 )
 
