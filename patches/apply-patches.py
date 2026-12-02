@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """
 Applies the Cosmic Byte BLITZ Pro gyro enhancements cleanly onto stock v0.0.9 renderer.js:
-  - 0% - 400% fractional (1-unit / 0.01x) gyro sensitivity slider
-  - Driving Mode (Roll -> Left Stick X-axis, Always On)
-  - 900° Mode (Wide progressive steering wheel curve -> Left Stick X-axis)
+  - 0% - 400% fractional (1-unit / 0.01x) gyro sensitivity curve slider
+  - Driving Mode (Roll -> Left Stick Horizontal X-axis [MotionAxis=2], Always On)
   - Aim Mode (Yaw + Pitch -> Right Stick)
   - Live stick output readout & MotionSensitiveEditor drag/rounding fix
 """
@@ -34,7 +33,7 @@ def patch_renderer(ren_src: str) -> str:
         '.sens-slider[data-v-83685794]{-webkit-appearance:none;flex:1;height:6px;border-radius:3px;background:#444;outline:none;cursor:pointer}'
         '.sens-slider[data-v-83685794]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:var(--theme-color);border:2px solid #fff;cursor:pointer}'
         '.mode-bar[data-v-83685794]{display:flex;gap:8px;margin-top:10px;align-items:center;justify-content:center}'
-        '.mode-pill[data-v-83685794]{padding:6px 12px;border-radius:8px;border:1px solid #555;background:#252528;color:#d4d4d8;font-size:13px;cursor:pointer;transition:all .15s}'
+        '.mode-pill[data-v-83685794]{padding:6px 14px;border-radius:8px;border:1px solid #555;background:#252528;color:#d4d4d8;font-size:13px;cursor:pointer;transition:all .15s}'
         '.mode-pill-active[data-v-83685794]{background:var(--theme-color)!important;border-color:var(--theme-color)!important;color:#fff!important;font-weight:700}'
         '.stick-map-hint[data-v-83685794]{margin-top:6px;font-size:13px;color:#bbb;text-align:center}'
     )
@@ -50,6 +49,10 @@ def patch_renderer(ren_src: str) -> str:
     ren_src = replace_once(ren_src, old_conv, new_conv, "motion:round")
 
     # 3. Motion lifecycle, live stick telemetry, computed & methods
+    # NOTE: In T7 MotionConfig protocol (main.js o(e) + MotionIndicator_Axis):
+    #   MotionAxis == 0 -> Both X+Y
+    #   MotionAxis == 1 -> Vertical ONLY (Up/Down)
+    #   MotionAxis == 2 -> Horizontal ONLY (Left/Right)
     old_mounted_end = 'l.a.on("RequireSync",(function(){return t.syncModel(),!0}),this)}'
     new_mounted_end = (
         'l.a.on("RequireSync",(function(){return t.syncModel(),!0}),this),'
@@ -83,8 +86,7 @@ def patch_renderer(ren_src: str) -> str:
         'var e=Math.max(1,t.OriginalData2||255),n=null!=t.TargetData2?t.TargetData2:127;'
         'return Math.max(0,Math.min(400,Math.round(n/127*(255/e)*100)))'
         '},'
-        'is900Mode:function(){var t=this.model;return!t.MapSelection&&1==t.ActiveAxis&&1==t.MotionAxis&&2==t.ActivateBehavior&&4==t.ResponseLevel&&128==t.OriginalData1&&22==t.TargetData1&&255==t.OriginalData2&&56==t.TargetData2},'
-        'isDrivingMode:function(){var t=this.model;return!t.MapSelection&&1==t.ActiveAxis&&1==t.MotionAxis&&2==t.ActivateBehavior&&!this.is900Mode},'
+        'isDrivingMode:function(){var t=this.model;return!t.MapSelection&&1==t.ActiveAxis&&2==t.MotionAxis&&2==t.ActivateBehavior},'
         'isAimMode:function(){var t=this.model;return!!t.MapSelection&&0==t.ActiveAxis&&0==t.MotionAxis&&0!=t.ActivateBehavior},'
         'liveStickReadout:function(){var t=this.model.MapSelection?this.liveStick.rx:this.liveStick.lx,e=this.model.MapSelection?this.liveStick.ry:this.liveStick.ly;return"X: "+Math.round(100*t)+"%  Y: "+Math.round(100*e)+"%"},'
         'ActivateBehaviorText:'
@@ -109,8 +111,7 @@ def patch_renderer(ren_src: str) -> str:
         '},'
         'stepSensitivity:function(t){this.applySensitivity(this.sensitivityValue+t,!0)},'
         'setDrivingMode:function(t){'
-        '"900"===t?(this.model.MapSelection=!1,this.model.ActiveAxis=1,this.model.MotionAxis=1,this.model.ActivateBehavior=2,0==this.model.AntiDeadzone&&(this.model.AntiDeadzone=4),this.model.ResponseLevel=4,this.model.OriginalData1=128,this.model.TargetData1=22,this.model.OriginalData2=255,this.model.TargetData2=56,this.sensitivityValue=44,Object(u.requestToSave)(this.saveProfileAsync)):'
-        '"driving"===t?(this.model.MapSelection=!1,this.model.ActiveAxis=1,this.model.MotionAxis=1,this.model.ActivateBehavior=2,0==this.model.AntiDeadzone&&(this.model.AntiDeadzone=5),this.applySensitivity(100,!0)):'
+        '"driving"===t?(this.model.MapSelection=!1,this.model.ActiveAxis=1,this.model.MotionAxis=2,this.model.ActivateBehavior=2,this.model.ResponseLevel=3,this.model.OriginalData1=64,this.model.TargetData1=38,this.model.OriginalData2=255,this.model.TargetData2=79,this.sensitivityValue=62,Object(u.requestToSave)(this.saveProfileAsync)):'
         '"aim"===t&&(this.model.MapSelection=!0,this.model.ActiveAxis=0,this.model.MotionAxis=0,(0==this.model.ActivateBehavior||2==this.model.ActivateBehavior)&&(this.model.ActivateBehavior=1),this.model.ResponseLevel=2,this.model.OriginalData1=47,this.model.TargetData1=24,this.model.OriginalData2=255,this.model.TargetData2=127,this.sensitivityValue=100,Object(u.requestToSave)(this.saveProfileAsync))'
         '},'
     )
@@ -120,7 +121,7 @@ def patch_renderer(ren_src: str) -> str:
     new_setlevel = 'setLevel:function(t){var e=this;this.model.ResponseLevel=t,this.$nextTick((function(){e.sensitivityValue=e.gyroSensitivity})),Object(u.requestToSave)(this.saveProfileAsync)}'
     ren_src = replace_once(ren_src, old_setlevel, new_setlevel, "motion:setlevel")
 
-    # 4. Motion render template (fractional slider 0-400 + Driving / 900° / Aim pills)
+    # 4. Motion render template (fractional slider 0-400 + Driving / Aim pills)
     old_tpl_left = 'n("div",{staticClass:"stretch-row side-row-head"},[n("label",[t._v(t._s(t.$t("AntiDeadzone")))])]),t._v(" "),n("div",{staticClass:"stretch-row"},[n("RangeSlideBar",{attrs:{showMin:!1,showText:!1,initialMax:t.model.AntiDeadzone},on:{Changed:t.changeAntiDeadzone}})],1)])'
     new_tpl_left = (
         'n("div",{staticClass:"stretch-row side-row-head sens-header"},[n("label",[t._v(t._s(t.$t("AntiDeadzone")))]),n("span",{staticClass:"sens-badge"},[t._v(t._s(t.model.AntiDeadzone)+"%")])]),t._v(" "),n("div",{staticClass:"stretch-row"},[n("RangeSlideBar",{attrs:{showMin:!1,showText:!1,initialMax:t.model.AntiDeadzone},on:{Changed:t.changeAntiDeadzone}})],1),t._v(" "),'
@@ -138,11 +139,10 @@ def patch_renderer(ren_src: str) -> str:
     new_tpl_center = (
         'n("label",{staticClass:"btn-label"},[t._v(t._s(t.$t("Aim")))])],1),'
         't._v(" "),n("div",{staticClass:"mode-bar"},['
-        'n("button",{class:{"mode-pill":!0,"mode-pill-active":t.isDrivingMode},attrs:{type:"button",title:"Roll tilt -> Left Stick X (100% linear)"},on:{click:function(){return t.setDrivingMode("driving")}}},[t._v("Driving Mode")]),'
-        'n("button",{class:{"mode-pill":!0,"mode-pill-active":t.is900Mode},attrs:{type:"button",title:"Wide progressive 900-degree steering wheel curve"},on:{click:function(){return t.setDrivingMode("900")}}},[t._v("900° Wheel")]),'
+        'n("button",{class:{"mode-pill":!0,"mode-pill-active":t.isDrivingMode},attrs:{type:"button",title:"Roll tilt -> Left Stick Horizontal (Left/Right)"},on:{click:function(){return t.setDrivingMode("driving")}}},[t._v("Driving Mode")]),'
         'n("button",{class:{"mode-pill":!0,"mode-pill-active":t.isAimMode},attrs:{type:"button",title:"Yaw+Pitch -> Right Stick aiming"},on:{click:function(){return t.setDrivingMode("aim")}}},[t._v("Aim Mode")])'
         ']),'
-        't._v(" "),n("div",{staticClass:"stick-map-hint"},[t._v(t._s((t.is900Mode?"900° Wheel (Roll -> LS X) · ":t.isDrivingMode?"Driving Mode (Roll -> LS X) · ":t.model.MapSelection?"Gyro -> Right Stick (Aim) · ":"Gyro -> Left Stick (Steer) · ")+t.liveStickReadout))])'
+        't._v(" "),n("div",{staticClass:"stick-map-hint"},[t._v(t._s((t.isDrivingMode?"Driving Mode (Roll -> LS Left/Right) · ":t.model.MapSelection?"Gyro -> Right Stick (Aim) · ":"Gyro -> Left Stick (Steer) · ")+t.liveStickReadout))])'
         '],1)'
     )
     ren_src = replace_once(ren_src, old_tpl_center, new_tpl_center, "motion:tpl-center")

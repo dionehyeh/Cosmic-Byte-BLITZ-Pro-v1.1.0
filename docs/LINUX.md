@@ -2,7 +2,7 @@
 
 ## Overview
 
-The **Cosmic Byte BLITZ** controller stores all profile settings (**Driving Mode**, **900° Wheel Mode**, **`0%–400%` gyro sensitivity curve**, deadzones, and button mappings) **directly in on-board controller flash memory**.
+The **Cosmic Byte BLITZ** controller stores all profile settings (**Driving Mode**, **`0%–400%` gyro curve**, deadzones, and button mappings) **directly in on-board controller flash memory**.
 
 That means there are two distinct parts to Linux support:
 1. **Using your configured controller on Linux / SteamOS**: **Works out of the box** — configure once (on Windows or via a native Linux build), and all hardware features run natively on Linux/SteamOS with zero background software required.
@@ -15,7 +15,7 @@ That means there are two distinct parts to Linux support:
 | Feature | Status on Native Linux Build | Notes |
 | :--- | :--- | :--- |
 | **USB HID Config (`node-hid`)** | Supported | Uses `hidraw` for Wired (`0281:0080`) & 2.4GHz Dongle (`0281:0112`, UsagePage `0xFFF0`), requires udev rules |
-| **Gyro Driving / 900° Wheel / `0–400%` Sensitivity** | Supported | Flashed directly to controller profile bytes `41..50` over HID |
+| **Gyro Driving / `0–400%` Curve** | Supported | Flashed directly to controller profile bytes `41..50` over HID |
 | **Sticks, Triggers, Motors & Mappings** | Supported | Flashed over HID |
 | **XInput Auto-Enter App Mode (`XInputUtil_x86.dll`)** | Windows-only | Wrapped in `try/catch` in `main.js`; skipped safely on Linux |
 | **Firmware DFU Flashing (`jl_firmware_upgrade_x86.dll`)** | Windows-only | Uses JieLi x86 DLL + `wmic`/PowerShell disk detection; disabled on Linux |
