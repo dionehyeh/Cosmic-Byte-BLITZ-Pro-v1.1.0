@@ -1,0 +1,30 @@
+{
+  "name": "cosmic_byte_blitz_app",
+  "version": "0.0.9",
+  "author": "Cosmic Byte",
+  "description": "Cosmic Byte BLITZ Controller",
+  "license": "",
+  "main": "./dist/electron/main.js",
+  "dependencies": {
+    "aliyun-sdk": "^1.12.4",
+    "axios": "^0.18.0",
+    "electron-log": "^4.3.5",
+    "electron-promise-ipc": "^2.2.1",
+    "electron-updater": "^4.3.9",
+    "ffi-napi": "^3.1.0",
+    "js-event-bus": "^1.0.3",
+    "md5": "^2.3.0",
+    "node-hid": "^2.1.1",
+    "nodejs-file-downloader": "^4.9.3",
+    "ref-array-napi": "1.2.1",
+    "usb-detection": "^4.10.0",
+    "vue": "^2.5.16",
+    "vue-electron": "^1.0.6",
+    "vue-i18n": "^8.22.2",
+    "vue-router": "^3.0.1",
+    "vuedraggable": "^2.24.3",
+    "vuex": "^3.0.1",
+    "vuex-electron": "^1.0.0",
+    "xinput-ffi": "^1.1.0"
+  }
+}
