@@ -42,13 +42,17 @@ cosmic-byte-blitz-pro/
 ├── scripts/
 │   ├── pack-asar.py          # Packs app/ + installed node_modules into build/app.asar
 │   ├── install-local.ps1     # Backs up app.asar.bak and installs patched app.asar locally
-│   └── build-release.ps1     # Builds portable folder and standalone release .exe
+│   ├── build-release.ps1     # Builds portable folder and standalone release .exe
+│   └── build-linux.sh        # Builds native Linux Electron app + rebuilds HID addons
+├── docs/
+│   ├── LINUX.md              # Linux compatibility matrix, udev rules, and build guide
+│   └── 99-cosmic-byte-blitz.rules
 ├── LICENSE
 ├── CHANGELOG.md
 └── package.json
 ```
 
-## Building & Installing
+## Building & Installing (Windows)
 
 > **Prerequisite**: Have the stock **Cosmic Byte BLITZ Controller** app installed (provides the Electron ia32 runtime & native `node-hid`/`ffi-napi` binaries), Python 3.9+, and 7-Zip (`7z.exe` + `7z.sfx`) for creating the standalone `.exe`.
 
@@ -60,6 +64,21 @@ cosmic-byte-blitz-pro/
    ```powershell
    powershell -ExecutionPolicy Bypass -File scripts/build-release.ps1
    ```
+
+## Linux Compatibility & Build
+
+- **Controller Usage on Linux / SteamOS**: All settings (Driving Mode, 1% gyro sensitivity, Hair Triggers, 1000Hz polling, Hardware Turbo, deadzones) are saved **on-board in controller flash memory** and work natively on Linux with zero background software.
+- **Running the Configurator on Linux**: Requires a **native Linux Electron build** with `udev` permissions for `/dev/hidraw*` (`VID 0x0281`, `PID 0x0080` / `0x0112`). USB HID configuration works over `hidraw`; Windows-only DFU firmware flashing (`jl_firmware_upgrade_x86.dll`) and XInput polling (`XInputUtil_x86.dll`) are gracefully skipped.
+
+See the full guide in [docs/LINUX.md](docs/LINUX.md):
+
+```bash
+sudo cp docs/99-cosmic-byte-blitz.rules /etc/udev/rules.d/
+sudo udevadm control --reload-rules && sudo udevadm trigger
+chmod +x scripts/build-linux.sh
+./scripts/build-linux.sh
+cd build/linux-app && npx electron . --no-sandbox
+```
 
 ## License
 

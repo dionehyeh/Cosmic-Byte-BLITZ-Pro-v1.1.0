@@ -1,0 +1,11 @@
+# Cosmic Byte BLITZ Controller (Wired & 2.4GHz Wireless Dongle)
+# Copy to /etc/udev/rules.d/99-cosmic-byte-blitz.rules and run:
+#   sudo udevadm control --reload-rules && sudo udevadm trigger
+
+# Wired Mode (VID 0x0281, PID 0x0080)
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="0281", ATTRS{idProduct}=="0080", MODE="0666", TAG+="uaccess"
+SUBSYSTEM=="usb", ATTRS{idVendor}=="0281", ATTRS{idProduct}=="0080", MODE="0666", TAG+="uaccess"
+
+# Wireless 2.4GHz Dongle Mode (VID 0x0281, PID 0x0112)
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="0281", ATTRS{idProduct}=="0112", MODE="0666", TAG+="uaccess"
+SUBSYSTEM=="usb", ATTRS{idVendor}=="0281", ATTRS{idProduct}=="0112", MODE="0666", TAG+="uaccess"

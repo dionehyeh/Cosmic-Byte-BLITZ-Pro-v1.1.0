@@ -8,6 +8,7 @@
     "patch": "python patches/apply-patches.py",
     "pack": "python scripts/pack-asar.py",
     "install-local": "powershell -ExecutionPolicy Bypass -File scripts/install-local.ps1",
-    "build-release": "powershell -ExecutionPolicy Bypass -File scripts/build-release.ps1"
+    "build-release": "powershell -ExecutionPolicy Bypass -File scripts/build-release.ps1",
+    "build-linux": "bash scripts/build-linux.sh"
   }
 }
